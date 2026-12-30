@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Edit Data Kamar</h1>
+        <p>Perbarui informasi untuk kamar <strong>{{ kamar.nomor_kamar }}</strong>.</p>
+    </div>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST" action="{{ url_for('edit_kamar', kamar_id=kamar.id) }}">
+        <label>Nomor Kamar</label>
+        <input type="text" name="nomor_kamar" value="{{ kamar.nomor_kamar }}" required>
+
+        <label>Tipe Kamar</label>
+        <input type="text" name="tipe" value="{{ kamar.tipe }}" required>
+
+        <div class="grid-2">
+            <div>
+                <label>Harga / Bulan (Rp)</label>
+                <input type="number" name="harga" min="0" value="{{ kamar.harga }}" required>
+            </div>
+            <div>
+                <label>Status</label>
+                <select name="status">
+                    <option value="Tersedia" {% if kamar.status == 'Tersedia' %}selected{% endif %}>Tersedia</option>
+                    <option value="Terisi" {% if kamar.status == 'Terisi' %}selected{% endif %}>Terisi</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Fasilitas</label>
+        <input type="text" name="fasilitas" value="{{ kamar.fasilitas or '' }}" placeholder="AC, WiFi, Kasur, Lemari">
+
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+            <button type="submit">Simpan Perubahan</button>
+            <a href="{{ url_for('admin_panel') }}" class="btn btn-muted">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

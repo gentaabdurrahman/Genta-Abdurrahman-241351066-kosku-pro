@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Ringkasan Kos</h1>
+        <p>Pantau ketersediaan kamar, penghuni aktif, dan status pembayaran terkini.</p>
+    </div>
+    {% if session.get('role') == 'ADMIN' %}
+    <a href="{{ url_for('admin_panel') }}" class="btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Kelola Data Kos
+    </a>
+    {% endif %}
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Total Kamar</div>
+            <div class="stat-value">{{ total_kamar }}</div>
+        </div>
+        <div class="stat-icon icon-indigo">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Kamar Tersedia</div>
+            <div class="stat-value" style="color: var(--emerald);">{{ kamar_tersedia }}</div>
+        </div>
+        <div class="stat-icon icon-emerald">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Penghuni Aktif</div>
+            <div class="stat-value">{{ total_penghuni }}</div>
+        </div>
+        <div class="stat-icon icon-sky">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div>
+            <div class="stat-label">Pemasukan Lunas</div>
+            <div class="stat-value" style="font-size: 21px;">Rp {{ "{:,.0f}".format(total_pemasukan).replace(",", ".") }}</div>
+        </div>
+        <div class="stat-icon icon-amber">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Daftar Kamar</h2>
+        <span class="badge badge-cat">{{ total_kamar }} Unit</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nomor</th>
+                    <th>Tipe Kamar</th>
+                    <th>Harga / Bulan</th>
+                    <th>Fasilitas</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kamar_list %}
+                <tr>
+                    <td><strong>{{ k.nomor_kamar }}</strong></td>
+                    <td>{{ k.tipe }}</td>
+                    <td><strong>Rp {{ "{:,.0f}".format(k.harga).replace(",", ".") }}</strong></td>
+                    <td style="color: var(--muted);">{{ k.fasilitas or '-' }}</td>
+                    <td>
+                        {% if k.status == 'Tersedia' %}
+                            <span class="badge badge-ok">Tersedia</span>
+                        {% else %}
+                            <span class="badge badge-warn">Terisi</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center; color: var(--muted); padding: 28px;">Belum ada data kamar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Riwayat Pembayaran Terbaru</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Penghuni</th>
+                    <th>Kamar</th>
+                    <th>Bulan</th>
+                    <th>Jumlah</th>
+                    <th>Status</th>
+                    <th>Tanggal Bayar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in pembayaran_list %}
+                <tr>
+                    <td><strong>{{ b.nama_penghuni }}</strong></td>
+                    <td><span class="badge badge-cat">{{ b.nomor_kamar or '-' }}</span></td>
+                    <td>{{ b.bulan }}</td>
+                    <td><strong>Rp {{ "{:,.0f}".format(b.jumlah).replace(",", ".") }}</strong></td>
+                    <td>
+                        {% if b.status == 'Lunas' %}
+                            <span class="badge badge-ok">Lunas</span>
+                        {% else %}
+                            <span class="badge badge-out">Belum Lunas</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--muted);">{{ b.tanggal_bayar or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 28px;">Belum ada data pembayaran.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div style="min-height: 100vh; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));">
+    <!-- Panel Kiri Branding -->
+    <div style="background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%); color: #fff; padding: 56px 48px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #6366f1, #818cf8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;">K</div>
+            <div>
+                <div style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">KosKu Pro</div>
+                <div style="font-size: 11px; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.08em;">Property Management</div>
+            </div>
+        </div>
+
+        <div style="margin: 48px 0;">
+            <h1 style="font-size: 36px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; margin: 0 0 16px;">Kelola bisnis kos jadi lebih rapi & profesional.</h1>
+            <p style="font-size: 15px; color: #cbd5e1; max-width: 440px; margin: 0 0 28px;">Pantau ketersediaan kamar, data penghuni aktif, dan rekap pembayaran bulanan dalam satu dashboard yang aman dengan kontrol akses berbasis peran.</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 420px;">
+                <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 14px 16px; border-radius: 12px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #fff;">RBAC Security</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Akses terpisah Admin & User</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 14px 16px; border-radius: 12px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #fff;">Data Terenkripsi</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Hashing password & container aman</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size: 12px; color: #64748b;">© 2026 KosKu Pro · Sistem Manajemen Kos</div>
+    </div>
+
+    <!-- Panel Kanan Form Login -->
+    <div style="background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 48px 32px;">
+        <div style="width: 100%; max-width: 400px;">
+            <h2 style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px;">Selamat Datang</h2>
+            <p style="font-size: 14px; color: var(--muted); margin: 0 0 28px;">Silakan masuk menggunakan akun terdaftar Anda.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <label>Username</label>
+                <input type="text" name="username" required placeholder="Masukkan username" autofocus style="padding: 12px 14px;">
+
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="Masukkan password" style="padding: 12px 14px;">
+
+                <button type="submit" style="width: 100%; padding: 13px; margin-top: 8px; font-size: 14.5px;">Masuk ke Dashboard</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
